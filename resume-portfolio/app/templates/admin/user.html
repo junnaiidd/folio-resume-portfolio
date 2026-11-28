@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block title %}{{ u.name }}{% endblock %}{% block body %}<main class="wrap">
+<header class="admin-top"><h1>{{ u.name }}</h1><a class="link" href="{{ url_for('admin.users') }}">Back to users</a></header>
+<dl class="dl"><dt>Email</dt><dd>{{ u.email }}</dd><dt>Registered</dt><dd>{{ u.created_at.strftime('%d %b %Y, %H:%M') if u.created_at }}</dd><dt>Role</dt><dd>{{ 'Admin' if u.is_admin else 'User' }}</dd>
+<dt>Status</dt><dd>{% if u.is_active %}<span class="badge on">Active</span>{% else %}<span class="badge off">Deactivated</span>{% endif %}</dd><dt>Resumes</dt><dd>{{ u.resumes|length }}</dd>
+<dt>Portfolio</dt><dd>{% if not u.portfolio %}None{% elif u.portfolio.published %}Published at <a href="{{ url_for('portfolio.public', slug=u.portfolio.slug) }}">/portfolio/{{ u.portfolio.slug }}</a>{% else %}Draft (not public){% endif %}</dd></dl>
+{% if u.id == g.user.id %}<p class="muted">This is your account. You can't deactivate or delete it.</p>{% else %}
+<div class="acts"><form method="post" action="{{ url_for('admin.set_active', uid=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="state" value="{{ 0 if u.is_active else 1 }}"><button class="btn ghost">{{ 'Deactivate account' if u.is_active else 'Activate account' }}</button></form>
+<a class="btn ghost danger" href="{{ url_for('admin.delete', uid=u.id) }}">Delete account</a></div>{% endif %}</main>{% endblock %}

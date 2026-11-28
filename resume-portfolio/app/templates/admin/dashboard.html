@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% import "admin/_macros.html" as m %}{% block title %}Admin{% endblock %}{% block body %}<main class="wrap">
+<header class="admin-top"><div><h1>Admin dashboard</h1><p class="muted" style="margin:0">A snapshot of accounts and content on Folio.</p></div><a class="btn" href="{{ url_for('admin.users') }}">Manage users</a></header>
+<div class="stats">{% for key, label in [('users','Registered users'),('resumes','Resumes'),('portfolios','Portfolios'),('published','Published portfolios')] %}<div class="stat"><span>{{ label }}</span><strong data-stat="{{ key }}">{{ stats[key] }}</strong></div>{% endfor %}</div>
+<div class="sec-head"><h2>Recent registrations</h2><a href="{{ url_for('admin.users') }}">View all users</a></div>{{ m.table(recent) }}</main>{% endblock %}

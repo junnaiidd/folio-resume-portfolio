@@ -1,0 +1,5 @@
+{% import "portfolio/_macros.html" as m %}
+<header class="hero"><div class="hero-in"><div><h1>{{ p.name }}</h1>{% if p.title %}<p class="role">{{ p.title }}</p>{% endif %}{% if p.intro %}<p class="intro">{{ p.intro }}</p>{% endif %}
+<p class="cta">{% if p.email %}<a class="btn" href="mailto:{{ p.email }}">Get in touch</a>{% endif %}<span class="social">{{ m.social(p) }}</span></p></div>{{ m.photo(p, 'hero-photo') }}</div></header>
+<main>{{ m.about(p) }}{{ m.skills(p) }}{{ m.projects(p) }}<div class="duo">{{ m.experience(p) }}{{ m.education(p) }}</div>{{ m.certs(p) }}{{ m.contact(p) }}</main>
+<footer>{{ p.name }}</footer>

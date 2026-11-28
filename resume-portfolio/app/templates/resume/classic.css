@@ -1,0 +1,5 @@
+body{font:10.5pt/1.45 "DejaVu Serif",Georgia,serif}
+header{text-align:center;border-bottom:1.5px solid #222;padding-bottom:8px;margin-bottom:6px}h1{font-size:23pt;margin:0;font-weight:700;letter-spacing:.5px}
+.headline{margin:2px 0;font-style:italic}.contact span+span::before{content:"  |  "}.contact{margin:4px 0 0;font-size:9.5pt}
+h2{font-size:11pt;text-transform:uppercase;letter-spacing:1.5px;border-bottom:.5px solid #888;margin:14px 0 6px;padding-bottom:2px}
+.sub{font-style:italic}.skills{display:block;list-style:none;padding:0}.skills li{display:inline}.skills li+li::before{content:", "}.entry{margin-bottom:7px}

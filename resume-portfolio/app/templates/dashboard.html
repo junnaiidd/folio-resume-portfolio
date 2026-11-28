@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block title %}Dashboard{% endblock %}{% block body %}<main class="wrap">
+<header class="dash-head"><div><h1>Welcome, {{ g.user.name }}</h1><p class="muted">{{ g.user.email }}</p></div><a class="btn" href="{{ url_for('resumes.new') }}">New resume</a></header>
+<div class="tiles"><div class="tile"><span class="k">Saved resumes</span><span class="v">{{ resumes|length }}</span></div>
+<div class="tile"><span class="k">Portfolio</span><span class="v sm">{% if not portfolio %}Not created{% elif portfolio.published %}Published{% else %}Draft{% endif %}</span></div>
+<div class="tile"><span class="k">Public link</span><span class="v sm">{% if portfolio and portfolio.published %}/portfolio/{{ portfolio.slug }}{% else %}Not public yet{% endif %}</span></div></div>
+<div class="sec-head"><h2>Your resumes</h2></div>
+{% if not resumes %}<div class="empty"><p>You haven't created a resume yet. Start with your name and a short summary; you can add the rest as you go.</p><a class="btn" href="{{ url_for('resumes.new') }}">Create your first resume</a></div>
+{% else %}<div class="rcards">{% for r in resumes %}<article class="rcard"><div class="top"><div class="thumb {{ r.template }}" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><strong>{{ r.title }}</strong><span class="meta">{{ r.template|capitalize }} layout · updated {{ r.updated_at.strftime('%d %b %Y') }}</span></div></div>
+<div class="acts"><a class="btn ghost" href="{{ url_for('resumes.edit', rid=r.id) }}">Edit</a><a class="btn ghost" href="{{ url_for('resumes.pdf', rid=r.id) }}">PDF</a>
+<form method="post" action="{{ url_for('resumes.delete', rid=r.id) }}" onsubmit="return confirm('Delete this resume?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost danger">Delete</button></form></div></article>{% endfor %}</div>{% endif %}
+<div class="sec-head"><h2>Your portfolio</h2><span class="badge {{ 'on' if portfolio and portfolio.published }}">{% if not portfolio %}Not created{% elif portfolio.published %}Published{% else %}Draft, not public{% endif %}</span></div>
+{% if not portfolio %}<div class="empty"><p>Turn your details into a personal website with its own link. Pick a template, add your projects and publish when you're ready.</p><a class="btn" href="{{ url_for('portfolio.edit') }}">Create your portfolio</a></div>
+{% else %}{% set url = url_for('portfolio.public', slug=portfolio.slug, _external=True) %}<div class="panel"><div><strong>{{ portfolio.name or 'Untitled portfolio' }}</strong><span class="muted">{{ portfolio.template|capitalize }} template</span>
+{% if portfolio.published %}<div class="urlrow"><code>{{ url }}</code><button type="button" class="btn ghost" data-copy="{{ url }}">Copy link</button></div>{% else %}<span class="muted">Publish it to get a public link: {{ url }}</span>{% endif %}</div>
+<div class="acts"><a class="btn ghost" href="{{ url_for('portfolio.edit') }}">Edit</a><a class="btn ghost" href="{{ url_for('portfolio.preview') }}" target="_blank">Preview</a>
+<form method="post" action="{{ url_for('portfolio.publish') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="state" value="{{ 0 if portfolio.published else 1 }}"><button class="btn">{{ 'Unpublish' if portfolio.published else 'Publish' }}</button></form>
+<form method="post" action="{{ url_for('portfolio.delete') }}" onsubmit="return confirm('Delete your portfolio and its public link?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost danger">Delete</button></form></div></div>{% endif %}
+<script src="{{ url_for('static', filename='js/copy.js') }}"></script></main>{% endblock %}

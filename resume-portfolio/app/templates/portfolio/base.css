@@ -1,0 +1,4 @@
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;overflow-wrap:anywhere;-webkit-font-smoothing:antialiased}img{max-width:100%}
+.text{white-space:pre-line;margin:6px 0}.chips,.plain{list-style:none;padding:0;margin:0}.chips{display:flex;flex-wrap:wrap;gap:8px}
+.photo{display:block;object-fit:cover}.ph{display:grid;place-items:center;font-weight:700}h1,h2,h3,p{margin:0}a{color:inherit}
+a:focus-visible,.btn:focus-visible{outline:2px solid currentColor;outline-offset:3px}@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

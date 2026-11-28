@@ -1,0 +1,4 @@
+*{box-sizing:border-box}body{margin:0;color:#1b1f27;overflow-wrap:anywhere}
+.text{white-space:pre-line;margin:2px 0}.entry{break-inside:avoid}h2{break-after:avoid}
+.eh{display:flex;justify-content:space-between;gap:8px}.when{white-space:nowrap}ul{margin:0;padding-left:1.1em}
+@page{size:A4;margin:14mm}@media screen{body{width:210mm;padding:14mm;background-color:#fff}}

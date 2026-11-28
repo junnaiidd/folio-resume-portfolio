@@ -1,0 +1,4 @@
+{% extends "base.html" %}{% import "admin/_macros.html" as m %}{% block title %}Users{% endblock %}{% block body %}<main class="wrap">
+<header class="admin-top"><h1>Users</h1><a class="link" href="{{ url_for('admin.index') }}">Back to dashboard</a></header>
+<form class="search" method="get"><input type="search" name="q" value="{{ q }}" placeholder="Search by name or email" aria-label="Search users"><button class="btn">Search</button>{% if q %}<a class="btn ghost" href="{{ url_for('admin.users') }}">Clear</a>{% endif %}</form>
+{% if users %}<p class="muted">{{ users|length }} user{{ '' if users|length == 1 else 's' }}{{ ' matching "' ~ q ~ '"' if q }}</p>{{ m.table(users) }}{% else %}<div class="empty"><p>No users match "{{ q }}". Check the spelling or search for part of the email address.</p></div>{% endif %}</main>{% endblock %}

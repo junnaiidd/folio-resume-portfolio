@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% import "_rows.html" as rw %}{% block title %}Portfolio editor{% endblock %}{% block body %}
+{% macro tf(n, l, v, ph='') %}<label>{{ l }}<input name="{{ n }}" value="{{ v or '' }}" placeholder="{{ ph }}"></label>{% endmacro %}
+<main class="split"><form method="post" enctype="multipart/form-data" class="editor stack" id="f"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h1>{{ 'Edit portfolio' if saved else 'Create your portfolio' }}</h1>
+<fieldset><legend>Page settings</legend>
+<label>Username (your link)<input name="slug" value="{{ p.slug or '' }}" required minlength="3" maxlength="30" pattern="[a-z0-9][a-z0-9\-]{1,28}[a-z0-9]"><small class="muted">{{ request.host_url }}portfolio/<b>{{ p.slug or 'username' }}</b></small></label>
+<div class="picks" role="radiogroup" aria-label="Template">{% for t, n, d in [('modern','Modern developer','Hero, cards, timeline'),('minimal','Minimal professional','Quiet, text-first')] %}<label class="opt"><input type="radio" name="template" value="{{ t }}" {{ 'checked' if (p.template or 'modern') == t }}><span class="box"><i class="sw s-{{ 'modern' if t == 'modern' else 'minimal' }}"></i><b>{{ n }}</b><small>{{ d }}</small></span></label>{% endfor %}</div>
+<label>Profile photo (PNG, JPG or WebP, up to 2 MB)<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"><small class="muted">A new photo appears in the preview after you save.</small></label>
+{% if p.photo %}<label class="check"><input type="checkbox" name="remove_photo" value="1"> Remove current photo</label>{% endif %}</fieldset>
+<fieldset><legend>Profile</legend><div class="pair">{{ tf('name','Full name', p.name) }}{{ tf('title','Professional title', p.title, 'Full-stack developer') }}</div>
+<label>Short introduction<textarea name="intro" rows="2" maxlength="600">{{ p.intro }}</textarea></label><label>About me<textarea name="about" rows="5">{{ p.about }}</textarea></label></fieldset>
+<fieldset><legend>Contact and links</legend><div class="pair">{{ tf('email','Email', p.email) }}{{ tf('phone','Phone', p.phone) }}</div>{{ tf('location','Location', p.location) }}<div class="pair">{{ tf('github','GitHub profile', p.github, 'github.com/you') }}{{ tf('linkedin','LinkedIn profile', p.linkedin, 'linkedin.com/in/you') }}</div>
+<label>Other links (one per line)<textarea name="links" rows="2">{{ p.links }}</textarea></label></fieldset>
+{{ rw.group('skill','Skills',[('name','name','Skill')], p.skills) }}
+{{ rw.group('proj','Projects',[('name','name','Project name'),('desc','description','What it does'),('tech','tech','Technologies, comma separated'),('repo','repo_url','GitHub link'),('url','url','Live link')], p.projects) }}
+{{ rw.group('exp','Experience',[('company','company','Company'),('role','role','Role'),('years','years','Years'),('desc','description','What you did')], p.experience) }}
+{{ rw.group('edu','Education',[('school','school','School'),('degree','degree','Degree'),('years','years','Years')], p.education) }}
+{{ rw.group('cert','Certifications',[('name','name','Certification'),('issuer','issuer','Issuer')], p.certifications) }}
+<div class="savebar"><button class="btn">Save portfolio</button><a class="link" href="{{ url_for('main.dashboard') }}">Back to dashboard</a></div></form>
+<aside class="preview" aria-label="Live preview"><div class="row"><h2>Live preview</h2><small class="muted">Updates as you type</small></div><iframe id="pv" title="Portfolio preview" data-url="{{ url_for('portfolio.preview') }}"></iframe></aside></main>
+<script src="{{ url_for('static', filename='js/editor.js') }}"></script>{% endblock %}

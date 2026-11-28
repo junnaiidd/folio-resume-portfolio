@@ -1,0 +1,4 @@
+{% set t = p.template if p.template in ['modern','minimal'] else 'modern' %}<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ p.name or 'Portfolio' }}{% if p.title %} | {{ p.title }}{% endif %}</title><meta name="description" content="{{ p.intro or p.title }}">{% if preview %}<base target="_blank">{% endif %}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family={{ 'Manrope:wght@400;500;700;800' if t == 'modern' else 'Newsreader:wght@400;500;600&family=Instrument+Sans:wght@400;500' }}&display=swap" rel="stylesheet">
+<style>{% include 'portfolio/base.css' %}{% include 'portfolio/' ~ t ~ '.css' %}</style></head><body class="{{ t }}">{% include 'portfolio/' ~ t ~ '.html' %}</body></html>

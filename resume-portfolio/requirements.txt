@@ -1,0 +1,9 @@
+Flask==3.0.3
+Flask-SQLAlchemy==3.1.1
+Flask-WTF==1.2.1
+PyMySQL==1.1.1
+cryptography==43.0.1
+gunicorn==23.0.0
+pytest==8.3.3
+pypdf==5.0.1
+reportlab==5.1.0

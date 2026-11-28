@@ -1,0 +1,2 @@
+{% set t = r.template if r.template in ['classic','modern','compact'] else 'classic' %}<!doctype html><html lang="en"><head><meta charset="utf-8"><title>{{ r.full_name or r.title }}</title>
+<style>{% include 'resume/base.css' %}{% include 'resume/' ~ t ~ '.css' %}</style></head><body class="{{ t }}">{% include 'resume/' ~ t ~ '.html' %}</body></html>

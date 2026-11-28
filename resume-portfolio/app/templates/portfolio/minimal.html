@@ -1,0 +1,4 @@
+{% import "portfolio/_macros.html" as m %}
+<div class="page"><aside class="rail"><div class="rail-in">{{ m.photo(p, 'rail-photo') }}<h1>{{ p.name }}</h1>{% if p.title %}<p class="role">{{ p.title }}</p>{% endif %}{% if p.intro %}<p class="intro">{{ p.intro }}</p>{% endif %}
+<nav>{% for id, label, on in [('about','About',p.about),('projects','Projects',p.projects),('experience','Experience',p.experience),('education','Education',p.education),('contact','Contact',p.email or p.github or p.linkedin or p.links)] if on %}<a href="#{{ id }}">{{ label }}</a>{% endfor %}</nav></div></aside>
+<main>{{ m.about(p) }}{{ m.projects(p) }}{{ m.experience(p) }}{{ m.education(p) }}{{ m.skills(p) }}{{ m.certs(p) }}{{ m.contact(p) }}</main></div>

@@ -1,0 +1,3 @@
+{% extends "base.html" %}{% block title %}Delete user{% endblock %}{% block body %}<main class="narrow"><div class="card"><h1>Delete {{ u.email }}?</h1>
+<p class="lead">This permanently deletes the account, {{ u.resumes|length }} resume{{ '' if u.resumes|length == 1 else 's' }}{% if u.portfolio %}, and the portfolio at /portfolio/{{ u.portfolio.slug }}{% endif %}. It can't be undone.</p>
+<form method="post" class="stack"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn solid-danger">Delete permanently</button><a class="btn ghost" href="{{ url_for('admin.user', uid=u.id) }}">Cancel</a></form></div></main>{% endblock %}

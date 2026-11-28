@@ -1,0 +1,7 @@
+body{font:10pt/1.5 "DejaVu Sans",Helvetica,Arial,sans-serif}
+@page{margin:14mm;background:linear-gradient(to right,#1e2a4f 62mm,#fff 62mm);background-repeat:no-repeat;background-position:-14mm 0;background-size:210mm 297mm}@media screen{body{background-image:linear-gradient(to right,#1e2a4f 62mm,#fff 62mm);background-repeat:no-repeat}}
+.side{float:left;width:44mm;color:#eceeff}.main{margin-left:54mm}.side h2{color:#b9c2ff;border-bottom:1px solid #3d4a7d}
+.side .contact span{display:block;margin-bottom:4px;font-size:9pt}.side .entry{margin-bottom:6px}.side .sub{color:#c3c9ee;display:block}
+h1{font-size:25pt;margin:0 0 2px;color:#1e2a4f;line-height:1.1}.headline{margin:0 0 10px;color:#4b5563;font-size:12pt}
+h2{font-size:10.5pt;font-weight:700;color:#1e2a4f;margin:14px 0 5px;padding-bottom:2px;border-bottom:1.5px solid #1e2a4f}
+.sub{color:#4b5563}.skills{list-style:none;padding:0}.skills li{margin-bottom:2px}.entry{margin-bottom:8px}.when{color:#4b5563;font-size:9pt}
