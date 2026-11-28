@@ -1,3 +1,3 @@
 {% import "resume/_macros.html" as m %}
-<header><h1>{{ r.full_name }}</h1>{% if r.headline %}<p class="headline">{{ r.headline }}</p>{% endif %}<p class="contact">{{ m.contact(r) }}</p></header>
+<header{% if photo_src %} class="has-photo"{% endif %}>{% if photo_src %}<img class="rphoto" src="{{ photo_src }}" alt="">{% endif %}<h1>{{ r.full_name }}</h1>{% if r.headline %}<p class="headline">{{ r.headline }}</p>{% endif %}<p class="contact">{{ m.contact(r) }}</p></header>
 {{ m.summary(r) }}{{ m.experience(r) }}{{ m.education(r) }}{{ m.projects(r) }}{{ m.skills(r) }}{{ m.certs(r) }}{{ m.achievements(r) }}

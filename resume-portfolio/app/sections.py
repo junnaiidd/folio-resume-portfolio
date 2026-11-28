@@ -15,6 +15,6 @@ def apply_sections(o, f):
     o.education = [Education(school=t(a), degree=t(b), years=t(c, 40)) for a, b, c in rows(f, "edu_school", "edu_degree", "edu_years")]
     o.experience = [Experience(company=t(a), role=t(b), years=t(c, 40), description=t(d, 2000)) for a, b, c, d in rows(f, "exp_company", "exp_role", "exp_years", "exp_desc")]
     o.projects = [Project(name=t(a), description=t(b, 2000), tech=t(c, 300), repo_url=safe_url(d), url=safe_url(e)) for a, b, c, d, e in rows(f, "proj_name", "proj_desc", "proj_tech", "proj_repo", "proj_url")]
-    o.certifications = [Certification(name=t(a), issuer=t(b)) for a, b in rows(f, "cert_name", "cert_issuer")]
+    o.certifications = [Certification(name=t(a), issuer=t(b), url=safe_url(c)) for a, b, c in rows(f, "cert_name", "cert_issuer", "cert_url")]
     names = [s for chunk in [f.get("skills", "")] + f.getlist("skill_name") for s in chunk.split(",")]
     o.skills = [Skill(name=t(s, 80)) for s in names if s.strip()]

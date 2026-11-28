@@ -29,6 +29,7 @@ class Resume(db.Model):
     location = db.Column(db.String(120), default="")
     links = db.Column(db.Text, default="")
     summary = db.Column(db.Text, default="")
+    photo = db.Column(db.String(200), nullable=False, default="", server_default="")
     updated_at = db.Column(db.DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     education = db.relationship("Education", backref="resume", cascade=cascade)
     experience = db.relationship("Experience", backref="resume", cascade=cascade)
@@ -47,7 +48,7 @@ Education = type("Education", (db.Model,), _child("education", school=S(), degre
 Experience = type("Experience", (db.Model,), _child("experience", company=S(), role=S(), years=S(40), description=db.Column(db.Text, default="")))
 Skill = type("Skill", (db.Model,), _child("skills", name=S(80)))
 Project = type("Project", (db.Model,), _child("projects", name=S(), description=db.Column(db.Text, default=""), url=S(300), tech=S(300), repo_url=S(300)))
-Certification = type("Certification", (db.Model,), _child("certifications", name=S(), issuer=S()))
+Certification = type("Certification", (db.Model,), _child("certifications", name=S(), issuer=S(), url=S(300)))
 Achievement = type("Achievement", (db.Model,), _child("achievements", text=S(300)))
 class Portfolio(db.Model):
     __tablename__ = "portfolios"

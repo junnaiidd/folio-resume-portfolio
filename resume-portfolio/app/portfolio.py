@@ -1,4 +1,4 @@
-import os, re, uuid
+import io, os, re, uuid
 from flask import Blueprint, render_template, request, redirect, url_for, flash, g, abort, current_app, send_from_directory
 from .auth import login_required
 from .models import db, Portfolio
@@ -22,17 +22,31 @@ def check_slug(slug, p):
     if slug in RESERVED: return "That username is reserved. Choose another."
     other = Portfolio.query.filter_by(slug=slug).first()
     if other and (p is None or other.id != p.id): return "That username is already taken."
-def read_photo(file):
+def read_photo(file, strict=False):
     if not file or not file.filename: return None, None, None
     data = file.read(current_app.config["MAX_IMAGE_BYTES"] + 1)
     if len(data) > current_app.config["MAX_IMAGE_BYTES"]: return None, None, "The image is larger than 2 MB."
     ext = file.filename.rsplit(".", 1)[-1].lower() if "." in file.filename else ""
     kind = "png" if data[:8] == b"\x89PNG\r\n\x1a\n" else "jpg" if data[:3] == b"\xff\xd8\xff" else "webp" if data[:4] == b"RIFF" and data[8:12] == b"WEBP" else None
     if ext not in ("png", "jpg", "jpeg", "webp") or kind is None: return None, None, "Upload a PNG, JPG or WebP image."
+    if strict:
+        try:
+            from PIL import Image
+            with Image.open(io.BytesIO(data)) as im:
+                fmt = im.format; im.verify()
+            if fmt not in ("PNG", "JPEG", "WEBP"): raise ValueError(fmt)
+        except Exception:
+            return None, None, "That image couldn't be read. Try another PNG, JPG or WebP file."
     return kind, data, None
-def drop_photo(p):
+def photo_dir(subdir=""): return os.path.join(current_app.config["UPLOAD_DIR"], subdir) if subdir else current_app.config["UPLOAD_DIR"]
+def save_photo(ext, data, subdir=""):
+    os.makedirs(photo_dir(subdir), exist_ok=True)
+    name = f"{uuid.uuid4().hex}.{ext}"
+    with open(os.path.join(photo_dir(subdir), name), "wb") as fh: fh.write(data)
+    return name
+def drop_photo(p, subdir=""):
     if p.photo:
-        try: os.remove(os.path.join(current_app.config["UPLOAD_DIR"], os.path.basename(p.photo)))
+        try: os.remove(os.path.join(photo_dir(subdir), os.path.basename(p.photo)))
         except OSError: pass
         p.photo = ""
 @bp.route("/edit", methods=["GET", "POST"])
@@ -52,8 +66,7 @@ def edit():
         p.slug = slug; fill(p)
         if data or request.form.get("remove_photo"): drop_photo(p)
         if data:
-            p.photo = f"{uuid.uuid4().hex}.{ext}"
-            with open(os.path.join(current_app.config["UPLOAD_DIR"], p.photo), "wb") as fh: fh.write(data)
+            p.photo = save_photo(ext, data)
         db.session.commit(); flash("Portfolio saved.", "ok")
         return redirect(url_for("portfolio.edit"))
     if p: return render_template("portfolio_form.html", p=p, saved=True)

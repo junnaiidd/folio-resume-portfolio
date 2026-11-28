@@ -8,9 +8,9 @@
 <label>Profile photo (PNG, JPG or WebP, up to 2 MB)<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"><small class="muted">A new photo appears in the preview after you save.</small></label>
 {% if p.photo %}<label class="check"><input type="checkbox" name="remove_photo" value="1"> Remove current photo</label>{% endif %}</fieldset>
 <fieldset><legend>Profile</legend><div class="pair">{{ tf('name','Full name', p.name) }}{{ tf('title','Professional title', p.title, 'Full-stack developer') }}</div>
-<label>Short introduction<textarea name="intro" rows="2" maxlength="600">{{ p.intro }}</textarea></label><label>About me<textarea name="about" rows="5">{{ p.about }}</textarea></label></fieldset>
+<label>Short introduction<textarea name="intro" rows="2" maxlength="600">{{ p.intro or '' }}</textarea></label><label>About me<textarea name="about" rows="5">{{ p.about or '' }}</textarea></label></fieldset>
 <fieldset><legend>Contact and links</legend><div class="pair">{{ tf('email','Email', p.email) }}{{ tf('phone','Phone', p.phone) }}</div>{{ tf('location','Location', p.location) }}<div class="pair">{{ tf('github','GitHub profile', p.github, 'github.com/you') }}{{ tf('linkedin','LinkedIn profile', p.linkedin, 'linkedin.com/in/you') }}</div>
-<label>Other links (one per line)<textarea name="links" rows="2">{{ p.links }}</textarea></label></fieldset>
+<label>Other links (one per line)<textarea name="links" rows="2">{{ p.links or '' }}</textarea></label></fieldset>
 {{ rw.group('skill','Skills',[('name','name','Skill')], p.skills) }}
 {{ rw.group('proj','Projects',[('name','name','Project name'),('desc','description','What it does'),('tech','tech','Technologies, comma separated'),('repo','repo_url','GitHub link'),('url','url','Live link')], p.projects) }}
 {{ rw.group('exp','Experience',[('company','company','Company'),('role','role','Role'),('years','years','Years'),('desc','description','What you did')], p.experience) }}

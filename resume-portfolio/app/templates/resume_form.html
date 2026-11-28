@@ -1,18 +1,20 @@
 {% extends "base.html" %}{% import "_rows.html" as rw %}{% block title %}Resume editor{% endblock %}{% block body %}
 {% macro tf(n, l, v) %}<label>{{ l }}<input name="{{ n }}" value="{{ v or '' }}"></label>{% endmacro %}
-<main class="split"><form method="post" class="editor stack" id="f"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<main class="split"><form method="post" enctype="multipart/form-data" class="editor stack" id="f"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rid" value="{{ r.id or '' }}">
 <h1>{{ 'Edit resume' if r.id else 'New resume' }}</h1>
 <fieldset><legend>Basics</legend>{{ tf('title','Resume name', r.title) }}
 <div class="picks" role="radiogroup" aria-label="Layout">{% for t, d in [('classic','Traditional, single column'),('modern','Two columns with sidebar'),('compact','Dense, fits more')] %}<label class="opt"><input type="radio" name="template" value="{{ t }}" {{ 'checked' if (r.template or 'classic') == t }}><span class="box"><i class="sw s-{{ t }}"></i><b>{{ t|capitalize }}</b><small>{{ d }}</small></span></label>{% endfor %}</div></fieldset>
 <fieldset><legend>Personal details</legend><div class="pair">{{ tf('full_name','Full name', r.full_name) }}{{ tf('headline','Professional title', r.headline) }}</div>
 <div class="pair">{{ tf('email','Email', r.email) }}{{ tf('phone','Phone', r.phone) }}</div>{{ tf('location','Location', r.location) }}
-<label>Links (one per line)<textarea name="links" rows="2">{{ r.links }}</textarea></label></fieldset>
-<fieldset><legend>Summary and skills</legend><label>Summary<textarea name="summary" rows="4">{{ r.summary }}</textarea></label>
+<div class="photo-field"><label>Profile photo (optional)<input type="file" name="photo" accept="image/png,image/jpeg,image/webp" data-preview="resume"><small>PNG, JPG or WebP, up to 2 MB. Appears in the preview and the PDF.</small></label>
+{% if r.id and r.photo %}<div class="photo-current"><img src="{{ url_for('resumes.photo', rid=r.id, v=r.photo) }}" alt="Current profile photo"><label class="check"><input type="checkbox" name="remove_photo" value="1"> Remove current photo</label></div>{% endif %}</div>
+<label>Links (one per line)<textarea name="links" rows="2">{{ r.links or '' }}</textarea></label></fieldset>
+<fieldset><legend>Summary and skills</legend><label>Summary<textarea name="summary" rows="4">{{ r.summary or '' }}</textarea></label>
 <label>Skills (comma separated)<input name="skills" value="{{ r.skills|map(attribute='name')|join(', ') }}"></label></fieldset>
 {{ rw.group('exp','Experience',[('company','company','Company'),('role','role','Role'),('years','years','Years'),('desc','description','What you did')], r.experience) }}
 {{ rw.group('edu','Education',[('school','school','School'),('degree','degree','Degree'),('years','years','Years')], r.education) }}
 {{ rw.group('proj','Projects',[('name','name','Project name'),('desc','description','What it does'),('url','url','Link')], r.projects) }}
-{{ rw.group('cert','Certifications',[('name','name','Certification'),('issuer','issuer','Issuer')], r.certifications) }}
+{{ rw.group('cert','Certifications',[('name','name','Certification'),('issuer','issuer','Issuer'),('url','url','Credential link')], r.certifications) }}
 {{ rw.group('ach','Achievements',[('text','text','Achievement')], r.achievements) }}
 <div class="savebar"><button class="btn">Save resume</button><a class="link" href="{{ url_for('main.dashboard') }}">Back to dashboard</a></div></form>
 <aside class="preview" aria-label="Live preview"><div class="row"><h2>Preview</h2>{% if r.id %}<a class="btn ghost" href="{{ url_for('resumes.pdf', rid=r.id) }}">Download PDF</a>{% endif %}</div><div id="frame-wrap"><iframe id="pv" data-fit="a4" title="Resume preview" data-url="{{ url_for('resumes.preview') }}"></iframe></div></aside></main>

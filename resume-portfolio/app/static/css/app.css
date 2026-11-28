@@ -83,3 +83,4 @@ textarea{resize:vertical}input[type=file]{padding:8px;background:var(--bg)}input
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 .nav .link{color:var(--ink-2);font-weight:500;font-size:.95rem;text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}.nav .link:hover{color:var(--accent);border-color:var(--accent)}.nav form{margin:0}.rcard .meta{display:block}.tpl .pg{aspect-ratio:210/235}
 .savebar{pointer-events:none}.savebar>*{pointer-events:auto}.editor fieldset,.editor .add,.editor input,.editor textarea,.editor button{scroll-margin-bottom:96px}
+.photo-field{display:flex;flex-direction:column;gap:10px}.photo-current{display:flex;align-items:center;gap:12px}.photo-current img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}small.err{color:var(--danger)}

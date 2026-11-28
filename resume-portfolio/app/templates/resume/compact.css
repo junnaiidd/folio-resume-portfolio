@@ -4,3 +4,4 @@ header{display:flex;justify-content:space-between;align-items:flex-end;backgroun
 section{margin-top:5px;border-top:.5px solid #bbb;padding-top:4px}section::after{content:"";display:block;clear:both}
 h2{float:left;width:30mm;font-size:8pt;margin:0;text-transform:uppercase;color:#3730a3}.body{margin-left:33mm}
 .entry{margin-bottom:3px}.sub{color:#555}.skills{list-style:none;padding:0}.skills li{display:inline}.skills li+li::before{content:" · "}.when{color:#555}
+.who{display:flex;align-items:center;gap:8px}.who .rphoto{width:18mm;height:18mm;border-radius:2px;flex:none}

@@ -55,6 +55,7 @@ def delete(uid):
         flash(err, "error"); return redirect(url_for("admin.user", uid=uid))
     if request.method == "POST":
         if u.portfolio: drop_photo(u.portfolio)
+        for r in u.resumes: drop_photo(r, "resumes")
         email = u.email
         db.session.delete(u); db.session.commit()
         flash(f"Deleted {email} and all of their data.", "ok")

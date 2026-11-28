@@ -15,7 +15,7 @@ Resume PDFs are generated with [ReportLab](https://pypi.org/project/reportlab/),
 The three layouts (classic, modern, compact) are drawn in `app/pdf.py`; the on-screen preview uses the HTML templates in `app/templates/resume/`. If you change a layout, update both.
 
 ## Configuration (environment variables, see `.env.example`)
-`SECRET_KEY`, `DATABASE_URL` (e.g. `mysql+pymysql://user:pass@host:3306/db`), `UPLOAD_DIR` (profile photos), `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` (only used by `create-admin`). Never commit `.env`.
+`SECRET_KEY`, `DATABASE_URL` (e.g. `mysql+pymysql://user:pass@host:3306/db`), `UPLOAD_DIR` (profile photos; resume photos are kept private in `UPLOAD_DIR/resumes`), `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_NAME` (only used by `create-admin`). Never commit `.env`.
 
 ## Tests
 ```bash
@@ -40,7 +40,8 @@ The command also promotes an existing user with that email (password unchanged).
 `/admin` (admins only; other users get 403): totals for users, resumes, portfolios and published portfolios; recent registrations; user list with search by name or email; user details; activate/deactivate; delete with a confirmation page. You cannot deactivate or delete your own account, and the last active admin is always protected. Deactivated users cannot log in and are signed out on their next request.
 
 ## Database
-Tables are created automatically at startup (`db.create_all()`); there are no migrations. If you upgrade an existing database, add new columns by hand, for example:
+Tables are created automatically at startup (`db.create_all()`). Columns added in later versions of the app (`resumes.photo`, `certifications.url`) are added to an existing database automatically on startup (`app/schema.py`), keeping your data; no manual step is needed for these.
+There is no general migration tool. If you upgrade an existing database, add new columns by hand, for example:
 `ALTER TABLE users ADD is_admin BOOLEAN NOT NULL DEFAULT 0, ADD is_active BOOLEAN NOT NULL DEFAULT 1;`
 
 ## Deployment

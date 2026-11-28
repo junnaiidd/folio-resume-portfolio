@@ -26,6 +26,10 @@ def create_app(config=Config):
     os.makedirs(app.config["UPLOAD_DIR"], exist_ok=True)
     from .cli import create_admin
     app.cli.add_command(create_admin)
+    from .links import link_uri, linkify
+    app.jinja_env.filters.update(link_uri=link_uri, linkify=linkify)
     with app.app_context():
         db.create_all()
+        from .schema import upgrade
+        upgrade(db)
     return app
