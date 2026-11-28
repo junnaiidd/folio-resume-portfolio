@@ -97,7 +97,7 @@ def test_long_urls_are_shortened_for_display_but_linked_in_full(client):
     rid = new_resume(client, links=long_link + "\ngithub.com/ann", proj_url=[long_proj], proj_repo=["javascript:alert(1)"])
     data = pdf(client, rid); body = flat(data); found = [u for p in uris(data) for u in p]
     assert long_link in found and long_proj in found and "https://github.com/ann" in found and not any(u.startswith("javascript") for u in found)
-    assert "https://www.linkedin" not in body and "linkedin.com/in/aaa" in body and len(PdfReader(io.BytesIO(data)).pages) == 1
+    assert "https://www.linkedin" not in body and "LinkedIn: aaa" in body and len(PdfReader(io.BytesIO(data)).pages) == 1
     assert all(-1 <= x <= 595 for x, _, _ in chunks(data))
     for pg in PdfReader(io.BytesIO(data)).pages:
         for a in pg.get("/Annots") or []: rect = [float(v) for v in a.get_object()["/Rect"]]; assert rect[0] >= 0 and rect[2] <= 595.5

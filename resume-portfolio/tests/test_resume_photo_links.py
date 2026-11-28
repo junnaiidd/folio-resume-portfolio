@@ -123,7 +123,7 @@ def test_pdf_links_clickable_all_templates(client, t):
     assert EXPECTED <= set(found), EXPECTED - set(found)
     assert not any(u.startswith("tel:") and "2020" in u for u in found)                # years are never phone links
     t_ = text(pdf(client, rid))
-    for visible in ("ann@x.com", "+91 98765 43210", "github.com/ann", "linkedin.com/in/ann", "ann.dev", "folio.io"): assert visible in t_
+    for visible in ("ann@x.com", "+91 98765 43210", "GitHub: ann", "LinkedIn: ann", "ann.dev", "folio.io"): assert visible in t_
     assert "https://linkedin.com/in/ann" not in t_ and "https://github.com/ann" not in t_      # visible text drops the scheme; the link target keeps it
 def test_pdf_unsafe_links_never_clickable(client):
     reg(client)

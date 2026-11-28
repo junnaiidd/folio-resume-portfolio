@@ -10,6 +10,7 @@ VERBS = set("""developed implemented designed built optimised optimized analysed
 visualised visualized trained managed coordinated organised organized presented reduced improved achieved resolved wrote modelled modeled architected established applied performed conducted compared extracted
 processed constructed formulated validated monitored maintained secured simulated assisted supported delivered launched researched prototyped refactored debugged scripted queried summarised summarized identified""".split())
 PLACEHOLDER = re.compile(r"\[[^\]]*\]|\bX{2,}\b|\bX\.XX\b|lorem ipsum|\byour (?:name|email|project|college)\b|\bTODO\b|\bTBD\b|\bplaceholder\b", re.I)
+ADDRESS = re.compile(r"\b\d{6}\b|\b(?:pin ?code|residential address|permanent address|present address|correspondence address)\b|\b(?:house|flat|door|plot)\s*(?:no|number|#)\b|\b\d+\s*(?:st|nd|rd|th)\s+(?:cross|main|block|floor)\b", re.I)
 PERSONAL = re.compile(r"\b(date of birth|d\.?o\.?b\.?|marital status|aadhaa?r|pan (?:card|number)|passport (?:no|number)|father'?s name|mother'?s name)\b", re.I)
 def words(s): return len((s or "").split())
 def analyse(r, doc, fit, pdf_bytes):
@@ -34,6 +35,9 @@ def analyse(r, doc, fit, pdf_bytes):
         ("education" in S, 4, "Add your education."), ("skills" in S and any(l["label"] for l in S["skills"]["lines"]), 4, "Group skills under labels, e.g. 'Programming Languages: Java, Python'."),
         (not personal, 4, "Remove personal details the handbook excludes (DOB, marital status, ID numbers).")])
     if personal: critical.append("Contains personal details the handbook excludes.")
+    if (r.location or "").strip() and not any(c["text"] == " ".join(r.location.split()) for c in doc["contact"]):
+        critical.append("Location looks like a full address. Only City, State is allowed on a placement resume, so it was left off. Enter e.g. 'Bengaluru, Karnataka'.")
+    if ADDRESS.search(blob + " " + (r.summary or "")): critical.append("Contains what looks like a postal address or PIN code, which the handbook excludes.")
     # --- 2. job relevance (20) - only when a target role or job description exists
     jd = ((r.target_role or "") + " " + (r.job_description or "")).casefold(); kw = {"matched": [], "missing": []}
     if jd.strip():

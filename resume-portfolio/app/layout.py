@@ -1,6 +1,7 @@
 """One shared, template-aware document model. Both the HTML preview and the ReportLab PDF render this
 structure, so section order, headings, entries, dates and links cannot drift apart."""
 import re
+from urllib.parse import urlparse
 from .links import link_uri
 TEMPLATES = ("classic", "modern", "compact")
 # Section order and headings follow the university handbook (Template 1 = classic, 2 = modern, 3 = compact).
@@ -33,6 +34,45 @@ def display_url(text):
     """Visible form of a URL: no scheme, no trailing slash. The link target keeps the full URL."""
     s = (text or "").strip()
     return re.sub(r"^https?://", "", s, flags=re.I).rstrip("/") if re.match(r"^https?://", s, re.I) else s
+KNOWN_SITES = {"github.com": "GitHub", "linkedin.com": "LinkedIn", "leetcode.com": "LeetCode", "hackerrank.com": "HackerRank", "geeksforgeeks.org": "GeeksforGeeks",
+               "codechef.com": "CodeChef", "codeforces.com": "Codeforces", "kaggle.com": "Kaggle", "hackerearth.com": "HackerEarth"}
+def link_label(line, uri):
+    """Readable header text for a profile link ('GitHub: handle'); unknown sites keep a scheme-free short URL. The target stays the full URL."""
+    p = urlparse(uri); host = (p.hostname or "").lower(); host = host[4:] if host.startswith("www.") else host
+    segs = [x for x in p.path.split("/") if x]
+    for dom, label in KNOWN_SITES.items():
+        if host == dom or host.endswith("." + dom):
+            if dom == "github.com": handle = segs[0] if segs else ""
+            elif dom == "linkedin.com" and "in" in segs[:-1]: handle = segs[segs.index("in") + 1]
+            else: handle = segs[-1] if segs else ""
+            handle = handle.lstrip("@")
+            return f"{label}: {handle}" if handle else label
+    return display_url(line)
+STREET = re.compile(r"\b(?:road|rd|street|st|nagar|layout|block|cross|main|floor|apt|apartment|flat|house|door|plot|sector|phase|colony|near|opp|opposite|lane|avenue|ave|extension|ext|stage|po|post)\b|#|\d", re.I)
+PLACE = re.compile(r"^[A-Za-z][A-Za-z .'\-]{0,38}$")
+def safe_location(text):
+    """'City' or 'City, State' only (handbook: no full residential address). Anything that looks like more is not shown;
+    the address is never parsed or guessed at, and the stored value is left untouched."""
+    s = " ".join((text or "").split())
+    if not s: return None
+    parts = [x.strip() for x in s.split(",")]
+    if len(parts) > 2 or any(not PLACE.match(x) for x in parts) or STREET.search(s): return None
+    return ", ".join(parts)
+def fmt_dates(text):
+    """ASCII hyphen with single spaces between full years / month-years / Present: '2022-2026' -> '2022 - 2026'."""
+    s = re.sub(r"[\u2013\u2014]", "-", " ".join((text or "").split()))
+    return re.sub(r"(?<=\d{4})\s*-\s*(?=\d{4}\b|[A-Za-z])", " - ", s)
+def fmt_score(text):
+    """A bare 8.6 becomes 'CGPA: 8.6 / 10' and a bare 88 becomes '88%'. Labelled values are kept exactly as typed; nothing is invented."""
+    s = (text or "").strip()
+    m = re.fullmatch(r"(\d+(?:\.\d+)?)\s*/\s*(\d+(?:\.\d+)?)", s)
+    if m: return f"CGPA: {m.group(1)} / {m.group(2)}"
+    if re.fullmatch(r"\d{1,3}(?:\.\d{1,2})?", s):
+        v = float(s)
+        if 4 < v <= 10: return f"CGPA: {s} / 10"
+        if 10 < v <= 100: return f"{s}%"
+        if 0 < v <= 4: return f"CGPA: {s}"
+    return s
 def bullets(text):
     out = [re.sub(r"^\s*[-\u2022*\u00b7\u2013]+\s*", "", ln).strip() for ln in (text or "").replace("\r", "").split("\n")]
     return [b for b in out if b]
@@ -40,12 +80,17 @@ def mentions(term, text):
     return bool(term and re.search(r"(?<![\w+#.])" + re.escape(term.casefold()) + r"(?![\w+#])", text))
 def contact_items(r):
     out = []
-    if r.email: out.append({"text": r.email, "uri": link_uri(r.email, "email")})
-    if r.phone: out.append({"text": r.phone, "uri": link_uri(r.phone, "phone")})
-    if r.location: out.append({"text": r.location, "uri": None})
+    if r.email: out.append({"text": r.email, "uri": link_uri(r.email, "email"), "group": "basic"})
+    if r.phone: out.append({"text": r.phone, "uri": link_uri(r.phone, "phone"), "group": "basic"})
+    place = safe_location(r.location)
+    if place: out.append({"text": place, "uri": None, "group": "basic"})
+    n = 0
     for line in (r.links or "").replace("\r", "").split("\n"):
         line = line.strip()
-        if line: out.append({"text": display_url(line), "uri": link_uri(line, "link")})
+        if not line: continue
+        uri = link_uri(line, "link")
+        out.append({"text": link_label(line, uri) if uri and uri.startswith("http") else display_url(line), "uri": uri, "group": f"links{n // 3}"})   # at most 3 profile links per header line
+        n += 1
     return out
 def build(r, template=None):
     """Document model for resume r. An unknown or missing template value falls back to classic; nothing else does."""
@@ -60,13 +105,13 @@ def build(r, template=None):
     if jd.strip(): lines.sort(key=lambda l: -sum(mentions(n, jd) for n in l["names"]))   # reorders only; never adds a skill
     data = {
         "objective": {"text": " ".join((r.summary or "").split())} if (r.summary or "").strip() else None,
-        "education": {"entries": [{"title": e.degree, "org": e.school, "when": e.years, "score": e.score or ""} for e in edu]} if edu else None,
+        "education": {"entries": [{"title": e.degree, "org": e.school, "when": fmt_dates(e.years), "score": fmt_score(e.score)} for e in edu if (e.degree or "").strip() or (e.school or "").strip()]} if any((e.degree or "").strip() or (e.school or "").strip() for e in edu) else None,
         "skills": {"lines": lines} if lines else None,
         "projects": {"entries": [{"title": p.name, "tech": p.tech or "", "bullets": bullets(p.description),
                                   "links": [l for l in ({"label": "GitHub", "text": display_url(p.repo_url), "uri": link_uri(p.repo_url, "url")},
                                                          {"label": "Live", "text": display_url(p.url), "uri": link_uri(p.url, "url")}) if l["uri"]]}
                                  for p in r.projects]} if r.projects else None,
-        "experience": {"entries": [{"title": e.role, "org": e.company, "when": e.years, "bullets": bullets(e.description)} for e in exp]} if exp else None,
+        "experience": {"entries": [{"title": e.role, "org": e.company, "when": fmt_dates(e.years), "bullets": bullets(e.description)} for e in exp]} if exp else None,
         "extras": ({"certs": [{"name": c.name, "issuer": c.issuer or "", "uri": link_uri(c.url, "url") if c.url else None} for c in r.certifications],
                     "achievements": [a.text for a in r.achievements if (a.text or "").strip()]} if (r.certifications or r.achievements) else None),
     }

@@ -1,5 +1,5 @@
 {% macro lk(uri, text) %}{% if uri %}<a href="{{ uri }}" target="_blank" rel="noopener noreferrer">{{ text }}</a>{% else %}{{ text }}{% endif %}{% endmacro %}
-{% macro contact(doc) %}{% for c in doc.contact %}<span>{{ lk(c.uri, c.text) }}</span>{% endfor %}{% endmacro %}
+{% macro contact(doc) %}{% set ns = namespace(g='') %}{% for c in doc.contact %}{% if ns.g and c.group != ns.g %}<br>{% endif %}{% set ns.g = c.group %}<span>{{ lk(c.uri, c.text) }}</span>{% endfor %}{% endmacro %}
 {% macro bullets(items) %}{% if items %}<ul class="eb">{% for b in items %}<li>{{ b|linkify }}</li>{% endfor %}</ul>{% endif %}{% endmacro %}
 {% macro dated(left, when) %}<div class="eh"><div class="el">{{ left }}</div>{% if when %}<span class="when">{{ when }}</span>{% endif %}</div>{% endmacro %}
 {% macro section(s) %}<section class="sec sec-{{ s.key }}"><h2>{{ s.title }}</h2>

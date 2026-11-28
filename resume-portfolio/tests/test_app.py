@@ -95,7 +95,7 @@ def test_pdf_contains_all_entered_data_per_template(client):
     for i, t in enumerate(("classic", "modern", "compact"), 1):
         make(client, template=t)
         text = pdf_text(client.get(f"/resumes/{i}/pdf").data)
-        for v in ("Ann Lee", "Engineer", "ann@x.com", "123", "Pune", "github.com/ann", "Builds things.", "MIT", "BS CSE", "2020-24", "Acme", "Dev", "Did stuff", "Folio", "Resume app", "AWS CP", "Amazon", "Won hackathon", "Python", "SQL"):
+        for v in ("Ann Lee", "Engineer", "ann@x.com", "123", "Pune", "GitHub: ann", "Builds things.", "MIT", "BS CSE", "2020-24", "Acme", "Dev", "Did stuff", "Folio", "Resume app", "AWS CP", "Amazon", "Won hackathon", "Python", "SQL"):
             assert v in text, (t, v)
 def test_pdf_empty_optional_fields_and_special_characters(client):
     reg(client)
