@@ -28,6 +28,13 @@ docker compose up --build        # app on http://localhost:8000, MySQL 8 with a 
 ```
 The image needs only `pip install -r requirements.txt` (no `apt` packages). Docker was not available in the development environment, so run it once before the demo.
 
+## Placement resumes (university handbook)
+All three layouts follow the university placement handbook: strictly one page, single column, plain text (no photo, icons, sidebars or rating bars), standard headings. Classic, Modern and Compact map to handbook templates 1, 2 and 3 and use that template's section order. Preview and PDF are rendered from one shared document model (`app/layout.py`), so content, order and links match.
+- One page: spacing is tightened first, text is shrunk only down to a readable minimum (8.0 to 8.8 pt depending on layout). If it still does not fit, the PDF is still produced in full (nothing is dropped) and the editor reports how many lines are over and which sections are longest.
+- Education and internships are shown newest first (Present/ongoing first, undated last); stored order is not changed. Skills are de-duplicated (case-insensitive, first spelling kept) and can be grouped with `Label: skill, skill` lines.
+- Optional target role and job description feed a quality panel (100-point score from real checks, critical pass/fail conditions, suggestions). It never adds skills or achievements; missing keywords are only suggestions. It does not guarantee ATS results or interviews.
+- Profile photos remain a stored profile feature but are never rendered in resumes or PDFs.
+
 ## Admin
 There is no default admin account. Create one from environment variables:
 ```bash
@@ -40,7 +47,7 @@ The command also promotes an existing user with that email (password unchanged).
 `/admin` (admins only; other users get 403): totals for users, resumes, portfolios and published portfolios; recent registrations; user list with search by name or email; user details; activate/deactivate; delete with a confirmation page. You cannot deactivate or delete your own account, and the last active admin is always protected. Deactivated users cannot log in and are signed out on their next request.
 
 ## Database
-Tables are created automatically at startup (`db.create_all()`). Columns added in later versions of the app (`resumes.photo`, `certifications.url`) are added to an existing database automatically on startup (`app/schema.py`), keeping your data; no manual step is needed for these.
+Tables are created automatically at startup (`db.create_all()`). Columns added in later versions of the app (`resumes.photo`, `resumes.target_role`, `resumes.job_description`, `certifications.url`, `education.score`, `skills.grp`) are added to an existing database automatically on startup (`app/schema.py`), keeping your data; no manual step is needed for these. Back up your database before upgrading as a precaution (SQLite: copy the `.db` file; MySQL: `mysqldump`).
 There is no general migration tool. If you upgrade an existing database, add new columns by hand, for example:
 `ALTER TABLE users ADD is_admin BOOLEAN NOT NULL DEFAULT 0, ADD is_active BOOLEAN NOT NULL DEFAULT 1;`
 

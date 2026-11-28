@@ -1,21 +1,25 @@
 {% extends "base.html" %}{% import "_rows.html" as rw %}{% block title %}Resume editor{% endblock %}{% block body %}
-{% macro tf(n, l, v) %}<label>{{ l }}<input name="{{ n }}" value="{{ v or '' }}"></label>{% endmacro %}
-<main class="split"><form method="post" enctype="multipart/form-data" class="editor stack" id="f"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="rid" value="{{ r.id or '' }}">
+{% macro tf(n, l, v, ph='', sc='') %}<label>{{ l }}<input name="{{ n }}" value="{{ v or '' }}" placeholder="{{ ph }}"{% if sc %} spellcheck="{{ sc }}"{% endif %}></label>{% endmacro %}
+<main class="split"><form method="post" enctype="multipart/form-data" class="editor stack" id="f"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 <h1>{{ 'Edit resume' if r.id else 'New resume' }}</h1>
 <fieldset><legend>Basics</legend>{{ tf('title','Resume name', r.title) }}
-<div class="picks" role="radiogroup" aria-label="Layout">{% for t, d in [('classic','Traditional, single column'),('modern','Two columns with sidebar'),('compact','Dense, fits more')] %}<label class="opt"><input type="radio" name="template" value="{{ t }}" {{ 'checked' if (r.template or 'classic') == t }}><span class="box"><i class="sw s-{{ t }}"></i><b>{{ t|capitalize }}</b><small>{{ d }}</small></span></label>{% endfor %}</div></fieldset>
-<fieldset><legend>Personal details</legend><div class="pair">{{ tf('full_name','Full name', r.full_name) }}{{ tf('headline','Professional title', r.headline) }}</div>
-<div class="pair">{{ tf('email','Email', r.email) }}{{ tf('phone','Phone', r.phone) }}</div>{{ tf('location','Location', r.location) }}
-<div class="photo-field"><label>Profile photo (optional)<input type="file" name="photo" accept="image/png,image/jpeg,image/webp" data-preview="resume"><small>PNG, JPG or WebP, up to 2 MB. Appears in the preview and the PDF.</small></label>
-{% if r.id and r.photo %}<div class="photo-current"><img src="{{ url_for('resumes.photo', rid=r.id, v=r.photo) }}" alt="Current profile photo"><label class="check"><input type="checkbox" name="remove_photo" value="1"> Remove current photo</label></div>{% endif %}</div>
-<label>Links (one per line)<textarea name="links" rows="2">{{ r.links or '' }}</textarea></label></fieldset>
-<fieldset><legend>Summary and skills</legend><label>Summary<textarea name="summary" rows="4">{{ r.summary or '' }}</textarea></label>
-<label>Skills (comma separated)<input name="skills" value="{{ r.skills|map(attribute='name')|join(', ') }}"></label></fieldset>
-{{ rw.group('exp','Experience',[('company','company','Company'),('role','role','Role'),('years','years','Years'),('desc','description','What you did')], r.experience) }}
-{{ rw.group('edu','Education',[('school','school','School'),('degree','degree','Degree'),('years','years','Years')], r.education) }}
-{{ rw.group('proj','Projects',[('name','name','Project name'),('desc','description','What it does'),('url','url','Link')], r.projects) }}
+<div class="picks" role="radiogroup" aria-label="Layout">{% for t, d in [('classic','General engineering, trainee and IT services roles'),('modern','Developer, product and startup roles'),('compact','Data, QA and core engineering roles')] %}<label class="opt"><input type="radio" name="template" value="{{ t }}" {{ 'checked' if (r.template or 'classic') == t }}><span class="box"><i class="sw s-{{ t }}"></i><b>{{ t|capitalize }}</b><small>{{ d }}</small></span></label>{% endfor %}</div>
+<small>All three layouts are single-column, one-page and ATS-friendly, as the placement handbook requires. Switching layout never changes your content.</small>
+{{ tf('target_role','Target role (optional)', r.target_role, 'e.g. Software Engineer, Data Analyst', 'false') }}
+<label>Job description (optional)<textarea name="job_description" rows="3" spellcheck="false" placeholder="Paste the job description to check how your skills match. It is never added to your resume.">{{ r.job_description or '' }}</textarea></label></fieldset>
+<fieldset><legend>Contact details</legend><div class="pair">{{ tf('full_name','Full name', r.full_name) }}{{ tf('headline','Title or degree line', r.headline, 'e.g. B.E. Computer Science (2026)') }}</div>
+<div class="pair">{{ tf('email','Professional email', r.email, '', 'false') }}{{ tf('phone','Phone', r.phone, '+91 ...', 'false') }}</div>{{ tf('location','City, State (not a full address)', r.location, '', 'false') }}
+<label>Professional links (one per line: LinkedIn, GitHub, portfolio, coding profile)<textarea name="links" rows="3" spellcheck="false" placeholder="linkedin.com/in/your-id&#10;github.com/your-id">{{ r.links or '' }}</textarea></label>
+<details class="photo-field"><summary>Profile photo (optional, stored on your profile)</summary><small>Photos are never shown on placement resumes or in the PDF, as the university handbook requires. This is kept for your profile only.</small>
+<label>Upload (PNG, JPG or WebP, up to 2 MB)<input type="file" name="photo" accept="image/png,image/jpeg,image/webp"></label>
+{% if r.id and r.photo %}<div class="photo-current"><img src="{{ url_for('resumes.photo', rid=r.id, v=r.photo) }}" alt="Stored profile photo"><label class="check"><input type="checkbox" name="remove_photo" value="1"> Remove stored photo</label></div>{% endif %}</details></fieldset>
+<fieldset><legend>Objective and skills</legend><label>Career objective / professional summary<textarea name="summary" rows="4" spellcheck="true" placeholder="2 to 3 sentences about your degree, key skills and the kind of role you want. Do not name a company.">{{ r.summary or '' }}</textarea></label>
+<label>Technical skills<textarea name="skills" rows="4" spellcheck="true" placeholder="Programming Languages: Java, Python&#10;Web Technologies: HTML5, CSS3, React.js">{{ r.skills|skills_text }}</textarea><small>Group skills with <b>Label: skill, skill</b> on separate lines. Duplicates are removed automatically. List only what you can explain in an interview.</small></label></fieldset>
+{{ rw.group('edu','Education',[('school','school','Institution'),('degree','degree','Degree / examination'),('years','years','Years, e.g. 2022 - 2026'),('score','score','CGPA or % (optional)')], r.education) }}
+{{ rw.group('proj','Projects',[('name','name','Project title'),('desc','description','One point per line: Action verb, technology, what you did, result (only genuine figures)'),('tech','tech','Tech stack'),('repo','repo_url','GitHub link'),('url','url','Live link')], r.projects) }}
+{{ rw.group('exp','Internships / training',[('company','company','Organisation'),('role','role','Role'),('years','years','Dates, e.g. Jun 2025 - Aug 2025'),('desc','description','One point per line')], r.experience) }}
 {{ rw.group('cert','Certifications',[('name','name','Certification'),('issuer','issuer','Issuer'),('url','url','Credential link')], r.certifications) }}
-{{ rw.group('ach','Achievements',[('text','text','Achievement')], r.achievements) }}
+{{ rw.group('ach','Achievements and leadership',[('text','text','Achievement or leadership role')], r.achievements) }}
 <div class="savebar"><button class="btn">Save resume</button><a class="link" href="{{ url_for('main.dashboard') }}">Back to dashboard</a></div></form>
-<aside class="preview" aria-label="Live preview"><div class="row"><h2>Preview</h2>{% if r.id %}<a class="btn ghost" href="{{ url_for('resumes.pdf', rid=r.id) }}">Download PDF</a>{% endif %}</div><div id="frame-wrap"><iframe id="pv" data-fit="a4" title="Resume preview" data-url="{{ url_for('resumes.preview') }}"></iframe></div></aside></main>
+<aside class="preview" aria-label="Live preview"><div class="row"><h2>Preview</h2>{% if r.id %}<a class="btn ghost" href="{{ url_for('resumes.pdf', rid=r.id) }}">Download PDF</a>{% endif %}</div><div id="report" class="report" hidden></div><div id="frame-wrap"><iframe id="pv" data-fit="a4" title="Resume preview" data-url="{{ url_for('resumes.preview') }}"></iframe></div></aside></main>
 <script src="{{ url_for('static', filename='js/editor.js') }}"></script>{% endblock %}

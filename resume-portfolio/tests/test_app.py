@@ -55,7 +55,8 @@ def test_templates_render_differently(client):
         for v in ("Ann Lee", "Engineer", "ann@x.com", "Builds things.", "MIT", "Acme", "Did stuff", "Folio", "AWS CP", "Won hackathon", "Python"):
             assert v in htmls[t], (t, v)
         assert f'class="{t}"' in htmls[t]
-    assert len(set(htmls.values())) == 3 and ".side{float" in htmls["modern"] and ".side{float" not in htmls["classic"]
+    assert len(set(htmls.values())) == 3 and "--base:10pt" in htmls["classic"] and "--base:9.6pt" in htmls["modern"] and "--base:8.8pt" in htmls["compact"]
+    assert all('class="side"' not in h for h in htmls.values())          # handbook: single column, no sidebars
 def test_preview_dynamic_rows_and_empty(client):
     reg(client)
     h = client.post("/resumes/preview", data={**FULL, "template": "classic", "exp_company": ["A", "B"], "exp_role": ["R1", "R2"], "exp_years": ["", ""], "exp_desc": ["", ""]}).get_data(as_text=True)

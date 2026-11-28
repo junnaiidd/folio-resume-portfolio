@@ -104,3 +104,10 @@ User report: 37 passed / 3 failed on Windows 11 + Python 3.14.4 (WeasyPrint coul
 - Also fixed: new resume/portfolio forms pre-filled the word "None" in the summary/links/about text areas.
 - Tests: 84 passed. `tests/test_resume_photo_links.py` (41 tests incl. parametrised) covers upload/replace/remove, invalid and oversized files, ownership, photo in all PDFs, links, unsafe URLs, multipage, long URLs, schema upgrade. Checked in headless Chromium: choose/replace/remove photo, preview, rejection messages.
 - Limitations: portfolio uploads still use the lighter magic-byte check only; a very long modern sidebar can still overflow; PDF viewers decide how links look (no underline is drawn).
+
+## Handbook-compliant resumes and quality gate (done)
+- New `app/layout.py` (shared document model, handbook section order per template, date ordering, URL display, skill grouping, template recommendation), `app/quality.py` (100-point evidence-based gate), rewritten `app/pdf.py` (single-column x3, no images, one-page fit, aligned dates, full-URL links with scheme-free visible text), rewritten resume HTML/CSS templates, new editor fields (target role, job description, CGPA/%, project tech and links), spellcheck attributes, quality/overflow panel in the editor.
+- Schema (additive, automatic): `resumes.target_role`, `resumes.job_description`, `education.score`, `skills.grp`.
+- Deliberate behaviour changes to follow the handbook: no photo in preview/PDF, no sidebar/label-column layouts, visible links without `https://`. Tests that encoded the old behaviour were rewritten, not weakened.
+- Tests: 121 passed. Verified in headless Chromium: editor, per-template preview, quality panel, placeholder detection, spellcheck attributes, no console errors.
+- Not verified / limits: compliance is checked against the handbook's stated rules, not by a university reviewer; ATS behaviour varies (text extraction checked with pypdf only); job-description matching uses a built-in technology vocabulary; month parsing handles month names, not numeric formats like 06/2023; Docker/MySQL/CI still unverified.

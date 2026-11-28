@@ -44,10 +44,14 @@ def save_photo(ext, data, subdir=""):
     name = f"{uuid.uuid4().hex}.{ext}"
     with open(os.path.join(photo_dir(subdir), name), "wb") as fh: fh.write(data)
     return name
+def remove_photo_file(name, subdir=""):
+    """Best-effort delete of one stored image (only ever a bare filename inside our upload folder). Never raises."""
+    if not name: return
+    try: os.remove(os.path.join(photo_dir(subdir), os.path.basename(name)))
+    except OSError: pass
 def drop_photo(p, subdir=""):
     if p.photo:
-        try: os.remove(os.path.join(photo_dir(subdir), os.path.basename(p.photo)))
-        except OSError: pass
+        remove_photo_file(p.photo, subdir)
         p.photo = ""
 @bp.route("/edit", methods=["GET", "POST"])
 @login_required

@@ -75,7 +75,7 @@ def test_exif_rotated_and_odd_sizes_ok(client):
     reg(client)
     for size in ((50, 400), (900, 60), (1, 1)):
         rid = new_resume(client, img(size=size)); assert pdf(client, rid).startswith(b"%PDF")
-    rid = new_resume(client, img("JPEG", exif_orientation=6), name="r.jpg"); assert n_images(pdf(client, rid)) >= 1
+    rid = new_resume(client, img("JPEG", exif_orientation=6), name="r.jpg"); assert n_images(pdf(client, rid)) == 0       # handbook: no photographs on placement resumes
 # ---------------- ownership and privacy
 def test_ownership_and_privacy(client):
     reg(client); rid = new_resume(client, img()); fn = photo_name(client, rid); client.post("/logout")
@@ -100,23 +100,14 @@ def test_photo_files_cleaned_up_on_delete(client):
     assert client.post(f"/admin/users/{uid}/delete").status_code == 302 and not os.path.exists(os.path.join(folder(client), fn))
 # ---------------- preview and PDF rendering
 @pytest.mark.parametrize("t", ["classic", "modern", "compact"])
-def test_preview_photo_states(client, t):
-    reg(client); rid = new_resume(client, img(), template=t)
-    form = {**FULL, "template": t, "rid": rid}
-    with_photo = client.post("/resumes/preview", data=form).get_data(as_text=True)
-    assert 'class="rphoto"' in with_photo and f"/resumes/{rid}/photo?v=" in with_photo
-    assert 'class="rphoto"' not in client.post("/resumes/preview", data={**form, "remove_photo": "1"}).get_data(as_text=True)
-    pending = client.post("/resumes/preview", data={**form, "rid": "", "new_photo": "1"}).get_data(as_text=True)
-    assert 'class="rphoto"' in pending and "data:image/gif" in pending
-    plain = client.post("/resumes/preview", data={**FULL, "template": t}).get_data(as_text=True)
-    assert 'class="rphoto"' not in plain and 'class="has-photo"' not in plain and 'class="who"' not in plain
-@pytest.mark.parametrize("t", ["classic", "modern", "compact"])
-def test_pdf_photo_in_every_template(client, t):
-    reg(client); with_p = new_resume(client, img(), template=t, links="github.com/ann"); without = new_resume(client, template=t, links="github.com/ann")
-    a, b = pdf(client, with_p), pdf(client, without)
-    assert n_images(a) >= 1 and n_images(b) == 0 and len(PdfReader(io.BytesIO(a)).pages) == 1 == len(PdfReader(io.BytesIO(b)).pages)
-    assert text(a) == text(b)                                                         # photo adds no text and removes none
-    for v in ("Ann Lee", "Acme", "MIT"): assert v in text(a)
+def test_no_photo_in_placement_preview_or_pdf(client, t):
+    """The university handbook forbids photographs on placement resumes, even when one is stored with the resume."""
+    reg(client); rid = new_resume(client, img(), template=t); assert photo_name(client, rid)           # the stored photo still exists
+    html = client.post("/resumes/preview", data={**FULL, "template": t, "rid": rid}).get_data(as_text=True)
+    assert "<img" not in html and "rphoto" not in html and f"/resumes/{rid}/photo" not in html
+    with_p, without = pdf(client, rid), pdf(client, new_resume(client, template=t))
+    assert n_images(with_p) == 0 and n_images(without) == 0 and len(PdfReader(io.BytesIO(with_p)).pages) == 1
+    assert client.get(f"/resumes/{rid}/photo").status_code == 200           # the photo feature itself is preserved
 def test_pdf_survives_missing_or_corrupt_photo_file(client):
     reg(client); rid = new_resume(client, img(), template="modern"); path = os.path.join(folder(client), photo_name(client, rid))
     open(path, "wb").write(b"not an image"); assert n_images(pdf(client, rid)) == 0
@@ -132,7 +123,8 @@ def test_pdf_links_clickable_all_templates(client, t):
     assert EXPECTED <= set(found), EXPECTED - set(found)
     assert not any(u.startswith("tel:") and "2020" in u for u in found)                # years are never phone links
     t_ = text(pdf(client, rid))
-    for visible in ("ann@x.com", "+91 98765 43210", "github.com/ann", "https://linkedin.com/in/ann", "ann.dev", "folio.io"): assert visible in t_
+    for visible in ("ann@x.com", "+91 98765 43210", "github.com/ann", "linkedin.com/in/ann", "ann.dev", "folio.io"): assert visible in t_
+    assert "https://linkedin.com/in/ann" not in t_ and "https://github.com/ann" not in t_      # visible text drops the scheme; the link target keeps it
 def test_pdf_unsafe_links_never_clickable(client):
     reg(client)
     rid = new_resume(client, template="modern", email="not-an-email", phone="call me maybe", links="javascript:alert(1)\nfile:///etc/passwd\ndata:text/html,hi\nftp://x.com/f\nvbscript:x\nJaVaScRiPt:alert(2)",
@@ -193,3 +185,47 @@ def test_new_forms_do_not_prefill_the_word_none(client):
     rid = new_resume(client, summary="", links="")
     with client.application.app_context(): r = db.session.get(Resume, rid); assert (r.summary, r.links) == ("", "")
     assert "None" not in client.post("/resumes/preview", data={"title": "t", "template": "classic"}).get_data(as_text=True).split("</style>")[1]
+# ---------------- Windows-style file locking (a file that is still open cannot be deleted)
+def _is_open(path):
+    fd_dir = "/proc/self/fd"
+    if not os.path.isdir(fd_dir): return False                  # on Windows the OS enforces this itself
+    real = os.path.realpath(path)
+    for fd in os.listdir(fd_dir):
+        try:
+            if os.path.realpath(os.readlink(os.path.join(fd_dir, fd))) == real: return True
+        except OSError: pass
+    return False
+@pytest.fixture
+def windows_like_locking(monkeypatch):
+    real_remove = os.remove
+    def remove(path, *a, **k):
+        if _is_open(path): raise PermissionError(13, "The process cannot access the file because it is being used by another process")
+        return real_remove(path, *a, **k)
+    monkeypatch.setattr(os, "remove", remove)
+def test_replacement_cleanup_works_even_when_a_photo_response_is_still_referenced(client, windows_like_locking):
+    reg(client); rid = new_resume(client, img()); first = photo_name(client, rid)
+    served = client.get(f"/resumes/{rid}/photo"); assert served.data == img()      # `served` stays alive, as in test_upload_replace_remove
+    post(client, f"/resumes/{rid}/edit", img("JPEG"), name="new.jpg"); second = photo_name(client, rid)
+    assert second != first and not os.path.exists(os.path.join(folder(client), first)) and os.path.exists(os.path.join(folder(client), second))
+    again = client.get(f"/resumes/{rid}/photo"); assert again.status_code == 200 and again.mimetype == "image/jpeg" and again.data == img("JPEG")
+    post(client, f"/resumes/{rid}/edit", img(), name="third.png"); third = photo_name(client, rid)                   # repeated replacement
+    assert not os.path.exists(os.path.join(folder(client), second)) and os.listdir(folder(client)) == [third]
+    post(client, f"/resumes/{rid}/edit", None, remove_photo="1"); assert os.listdir(folder(client)) == [] and photo_name(client, rid) == ""
+def test_old_photo_survives_until_the_new_one_is_saved(client, monkeypatch):
+    reg(client); rid = new_resume(client, img()); old = photo_name(client, rid)
+    assert post(client, f"/resumes/{rid}/edit", b"not an image", name="bad.png").status_code == 400                  # rejected before anything is deleted
+    assert photo_name(client, rid) == old and os.path.exists(os.path.join(folder(client), old))
+    def boom(): raise RuntimeError("database down")
+    monkeypatch.setattr(db.session, "commit", boom)
+    with pytest.raises(RuntimeError): post(client, f"/resumes/{rid}/edit", img("JPEG"), name="new.jpg")
+    monkeypatch.undo()
+    assert os.listdir(folder(client)) == [old] and photo_name(client, rid) == old                                    # old kept, orphan new file removed
+def test_cleanup_never_touches_other_users_or_missing_files(client):
+    reg(client); mine = new_resume(client, img()); client.post("/logout"); reg(client, "b@x.com"); theirs = new_resume(client, img())
+    other_file = photo_name(client, mine); os.remove(os.path.join(folder(client), photo_name(client, theirs)))      # simulate a missing file
+    assert post(client, f"/resumes/{theirs}/edit", img("JPEG"), name="n.jpg").status_code == 302                    # missing old file is not an error
+    assert post(client, f"/resumes/{theirs}/edit", None, remove_photo="1").status_code == 302
+    assert os.path.exists(os.path.join(folder(client), other_file))                                                  # the other user's file is untouched
+    assert client.post(f"/resumes/{theirs}/delete").status_code == 302 and os.path.exists(os.path.join(folder(client), other_file))
+    client.post("/logout"); client.post("/login", data={"email": "a@x.com", "password": "password1"})
+    assert client.post(f"/resumes/{mine}/delete").status_code == 302 and not os.path.exists(os.path.join(folder(client), other_file))

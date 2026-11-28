@@ -3,6 +3,10 @@ from sqlalchemy import inspect, text
 UPGRADES = [
     ("resumes", "photo", "VARCHAR(200) NOT NULL DEFAULT ''"),
     ("certifications", "url", "VARCHAR(300) NOT NULL DEFAULT ''"),
+    ("resumes", "target_role", "VARCHAR(120) NOT NULL DEFAULT ''"),
+    ("resumes", "job_description", "TEXT"),
+    ("education", "score", "VARCHAR(40) NOT NULL DEFAULT ''"),
+    ("skills", "grp", "VARCHAR(80) NOT NULL DEFAULT ''"),
 ]
 def upgrade(db):
     for table, column, ddl in UPGRADES:
