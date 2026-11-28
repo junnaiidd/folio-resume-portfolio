@@ -1,4 +1,3 @@
-
 name: CI
 
 on:
@@ -27,3 +26,5 @@ jobs:
       - name: Run tests
         run: pytest -v
         working-directory: resume-portfolio
+        env:
+          PYTHONPATH: .
