@@ -26,5 +26,3 @@ jobs:
       - name: Run tests
         run: python -m pytest -v
         working-directory: resume-portfolio
-        env:
-          PYTHONPATH: .
